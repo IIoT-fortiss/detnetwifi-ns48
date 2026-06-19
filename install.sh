@@ -34,7 +34,12 @@ echo "  -> Patching src/wifi/helper ..."
 cp "$REPO_DIR/src/wifi/helper/"*.cc "$NS3_DIR/src/wifi/helper/"
 cp "$REPO_DIR/src/wifi/helper/"*.h  "$NS3_DIR/src/wifi/helper/"
 
-# 4. Copy scratch examples
+# 4. Copy FTM map files
+echo "  -> Copying src/wifi/ftm_map ..."
+mkdir -p "$NS3_DIR/src/wifi/ftm_map"
+cp "$REPO_DIR/src/wifi/ftm_map/"* "$NS3_DIR/src/wifi/ftm_map/"
+
+# 5. Copy scratch examples
 echo "  -> Copying scratch examples ..."
 for d in "$REPO_DIR/scratch"/*/; do
   name="$(basename "$d")"

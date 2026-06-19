@@ -101,8 +101,9 @@ void SessionOver (FtmSession session)
 			break;
 	}
 
-	//Since the initiating node is synchronized, make it to act as FTM responder
-	node_init->SetAttribute("FTM_Responder", BooleanValue (true));
+	// In ns-3.48, FTM_Enabled=true (set via Config::SetDefault) already enables
+	// both initiator and responder roles on all WifiMac objects. No separate
+	// FTM_Responder attribute is needed (it was removed along with RegularWifiMac).
 
 	//log the rtt values to a txt file to measure performance
 	stat_file.open ("HBM_10AP_VAriable1-5STA.txt",std::ios::app);

@@ -2759,7 +2759,7 @@ WifiMac::SetFtmEnabled(bool enabled)
 {
     if (enabled && !m_ftm_enabled)
     {
-        if (GetWifiPhy())
+        if (!m_links.empty() && GetWifiPhy())
         {
             EnableFtm();
         }
@@ -2785,7 +2785,8 @@ WifiMac::EnableFtm()
 {
     NS_LOG_FUNCTION(this);
     m_ftm_enabled = true;
-    m_ftm_manager = CreateObject<FtmManager>(GetWifiPhy(), GetTxop());
+    Ptr<Txop> ftm_txop = m_txop ? m_txop : StaticCast<Txop>(GetQosTxop(AC_BE));
+    m_ftm_manager = CreateObject<FtmManager>(GetWifiPhy(), ftm_txop);
     m_ftm_manager->SetMacAddress(GetAddress());
     if (Time::GetResolution() != Time::PS && Time::GetResolution() != Time::FS)
     {

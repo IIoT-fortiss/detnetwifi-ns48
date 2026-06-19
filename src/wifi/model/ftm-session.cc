@@ -61,9 +61,9 @@ FtmSession::FtmSession ()
   m_dialog_token_overflow = false;
   m_session_active = false;
   m_ftm_error_model = CreateObject<FtmErrorModel> ();
-  /* Create Objects for local clocks of AP and STA for theirs respective sessions */
-  clock_AP = CreateObject<LocalClock> ();
-  clock_STA = CreateObject<LocalClock> ();
+  /* Clocks are null until explicitly set via SetAPTSClock / SetSTATSClock */
+  clock_AP = nullptr;
+  clock_STA = nullptr;
   m_live_rtt_enabled = false;
   CreateDefaultFtmParams ();
 
@@ -243,13 +243,13 @@ FtmSession::ProcessFtmResponse (FtmResponseHeader ftm_res)
         {
           follow_up_dialog->t1 = ftm_res.GetTimeOfDeparture();
           follow_up_dialog->t4 = ftm_res.GetTimeOfArrival();
-	  
+
 	  // Check for offset correction
 	  if(m_number_of_bursts_remaining == std::pow(2,m_ftm_params.GetNumberOfBurstsExponent()) - 1)
 	  {
 	  	OffsetCorrection(follow_up_dialog);
 	  }
-	  
+
 	  CalculateRTT (follow_up_dialog);
         }
     }
@@ -725,7 +725,10 @@ FtmSession::GetIndividualRTT (void)
 void
 FtmSession::OffsetCorrection (Ptr<FtmSession::FtmDialog> dg)
 {
-	offset_correction_callback (dg, *this);
+    if (!offset_correction_callback.IsNull())
+    {
+        offset_correction_callback (dg, *this);
+    }
 }
 
 void
@@ -754,7 +757,7 @@ FtmSession::CalculateRTT (Ptr<FtmDialog> dialog)
   rtt = diff_t4_t1 - diff_t3_t2;
   
   rtt -= 2 * m_preamble_detection_duration;
-  
+
   rtt += m_ftm_error_model->GetFtmError();
  
   if( rtt > 0)
@@ -803,12 +806,16 @@ void
 FtmSession::EndSession (void)
 {
   m_session_active = false;
+  Ptr<FtmSession> self = this; // keep alive while callbacks may erase us from the sessions map
   session_over_ftm_manager_callback (m_partner_addr);
 //  if (m_session_type == FTM_RESPONDER) std::cout << test_value << std::endl;
 //  if (m_session_over_callback_set && m_session_type == FTM_INITIATOR) //to fix break from session_override
   if (m_session_over_callback_set)
     {
-      propagation_delay_callback(*this);
+      if (!propagation_delay_callback.IsNull())
+        {
+          propagation_delay_callback(*this);
+        }
       session_over_callback (*this);
     }
 }

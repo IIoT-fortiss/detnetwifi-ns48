@@ -123,7 +123,7 @@ void WifiSetup::ConfigureDevices (NodeContainer& ap, NodeContainer& sta, std::st
 
 		// Set guard interval and MPDU buffer size
 	Config::Set ("/NodeList/*/DeviceList/*/$ns3::WifiNetDevice/HeConfiguration/GuardInterval", TimeValue (NanoSeconds (m_gi)));
-	Config::Set ("/NodeList/*/DeviceList/*/$ns3::WifiNetDevice/HeConfiguration/MpduBufferSize", UintegerValue (256)); //m_useExtendedBlockAck ? 256 : 64
+	Config::Set ("/NodeList/*/DeviceList/*/$ns3::WifiNetDevice/Mac/MpduBufferSize", UintegerValue (256)); //m_useExtendedBlockAck ? 256 : 64
 
 	InternetStackHelper stack;
 	stack.Install(ap);	

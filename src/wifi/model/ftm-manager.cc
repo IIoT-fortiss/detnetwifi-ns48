@@ -97,8 +97,11 @@ FtmManager::PhyTxBegin(Ptr<const Packet> packet, double num)
                 {
                   FtmResponseHeader ftm_resp_hdr;
                   copy->RemoveHeader(ftm_resp_hdr);
-		  /* Set T1 from the local clock of AP */
-		  session->SetT1(ftm_resp_hdr.GetDialogToken(), (session->GetAPTSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF));
+		  /* Set T1 from the local clock of AP (fall back to sim time if no clock) */
+		  int64_t t1 = session->GetAPTSClock()
+		      ? (session->GetAPTSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF)
+		      : (Simulator::Now().GetPicoSeconds() & 0x0000FFFFFFFFFFFF);
+		  session->SetT1(ftm_resp_hdr.GetDialogToken(), t1);
 		  received_packets = 0;
                   awaiting_ack = true;
 
@@ -118,8 +121,11 @@ FtmManager::PhyTxBegin(Ptr<const Packet> packet, double num)
               Ptr<FtmSession> session = FindSession (m_current_rx_packet.mac_hdr.GetAddr2());
               if (session != nullptr)
                 {
-		  /* Set T3 from the local clock of STA */
-		  session->SetT3(m_current_rx_packet.ftm_res_hdr.GetDialogToken(), ( session->GetSTATSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF));
+		  /* Set T3 from the local clock of STA (fall back to sim time if no clock) */
+		  int64_t t3 = session->GetSTATSClock()
+		      ? (session->GetSTATSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF)
+		      : (Simulator::Now().GetPicoSeconds() & 0x0000FFFFFFFFFFFF);
+		  session->SetT3(m_current_rx_packet.ftm_res_hdr.GetDialogToken(), t3);
                 }
           }
       }
@@ -133,12 +139,15 @@ FtmManager::PhyRxBegin(Ptr<const Packet> packet, RxPowerWattPerChannelBand rxPow
   Time now = Simulator::Now();
   int64_t pico_sec = now.GetPicoSeconds();
   pico_sec &= 0x0000FFFFFFFFFFFF;
+  if (!packet) return;
   Ptr<Packet> copy = packet->Copy();
+  if (!copy || copy->GetSize() < 10) return; // too small for any 802.11 frame
   received_packets++;
   WifiMacHeader hdr;
   copy->RemoveHeader(hdr);
   if(hdr.GetAddr1() == m_mac_address){
       if(hdr.IsMgt() && hdr.IsAction()) {
+          if (copy->GetSize() < 2) return; // need at least action header
           WifiActionHeader action_hdr;
           copy->RemoveHeader(action_hdr);
           if(action_hdr.GetCategory() == WifiActionHeader::PUBLIC) {
@@ -154,8 +163,11 @@ FtmManager::PhyRxBegin(Ptr<const Packet> packet, RxPowerWattPerChannelBand rxPow
                   Ptr<FtmSession> session = FindSession(partner);
                   if (session != nullptr && ftm_res_hdr.GetDialogToken() != 0)
                     {
-		      /* Set T2 from the local clock of STA */
-		      session->SetT2(ftm_res_hdr.GetDialogToken(), ( session->GetSTATSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF));
+		      /* Set T2 from the local clock of STA (fall back to sim time if no clock) */
+		      int64_t t2 = session->GetSTATSClock()
+		          ? (session->GetSTATSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF)
+		          : (Simulator::Now().GetPicoSeconds() & 0x0000FFFFFFFFFFFF);
+		      session->SetT2(ftm_res_hdr.GetDialogToken(), t2);
 		      PacketInPieces pieces;
                       pieces.mac_hdr = hdr;
                       pieces.action_hdr = action_hdr;
@@ -171,8 +183,11 @@ FtmManager::PhyRxBegin(Ptr<const Packet> packet, RxPowerWattPerChannelBand rxPow
               Ptr<FtmSession> session = FindSession (m_current_tx_packet.mac_hdr.GetAddr1());
               if (session != nullptr)
                 {
-		/* Set T4 from the local clock of AP */
-		session->SetT4(m_current_tx_packet.ftm_res_hdr.GetDialogToken(), ( session->GetAPTSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF ));
+		/* Set T4 from the local clock of AP (fall back to sim time if no clock) */
+		int64_t t4 = session->GetAPTSClock()
+		    ? (session->GetAPTSClock()->GetLocalTime().GetPicoSeconds() & 0x0000FFFFFFFFFFFF)
+		    : (Simulator::Now().GetPicoSeconds() & 0x0000FFFFFFFFFFFF);
+		session->SetT4(m_current_tx_packet.ftm_res_hdr.GetDialogToken(), t4);
                 }
           }
           else if(awaiting_ack && received_packets > 1) { //this needs to be checked also for non ack, cause if ack never arrives but other packet, its still an error
