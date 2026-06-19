@@ -1,7 +1,8 @@
 # detnetwifi — DetNet/TSN over Wi-Fi for ns-3.48
 
 Extensions to ns-3.48 that enable **DetNet/TSN over Wi-Fi** simulation.  
-Developed at [fortiss GmbH](https://www.fortiss.org).
+Originally developed at [fortiss GmbH](https://www.fortiss.org); subsequently
+ported to ns-3.36 and ns-3.48.
 
 ## What is included
 
@@ -134,13 +135,19 @@ The following files extend the stock ns-3.48 `wifi` module:
 
 `demo/detnetwifi_demo.mp4` — recorded simulation run showing DetNet flows over a Wi-Fi 6 access point with FTM-based synchronisation and TWT sleep cycles.
 
-## Authors
+## Authors and Version History
 
-- Sugandh Huthanahally Mohan — huthanahally@fortiss.org  
-- Ahmed Ansari — fortiss GmbH  
-- Chitiphat Chongaraemsang — fortiss GmbH  
+| Version | Authors | Year |
+|---------|---------|------|
+| **ns-3.34** (original) | Sugandh Mohan, Ahmed Ansari, Rute C. Sofia | 2023 |
+| **ns-3.36** port | Samyuktha Indrasena, Sai Geetha Mada, Rute C. Sofia | 2024–2025 |
+| **ns-3.48** port | Rute C. Sofia | 2026 |
 
-Original TSN wired examples based on work by  
+The original ns-3.34 implementation was developed at **fortiss GmbH**.
+The `tsnwifi` module also includes contributions from
+Chitiphat Chongaraemsang (fortiss GmbH).
+
+The wired TSN examples (`tsn-example1`–`tsn-example5`) are based on work by
 Luca Wendling and Dennis Krummacker (TU Kaiserslautern, 2020).
 
 ## License
