@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:05,200
+Per-STA throughput near 594 Kbps. Delay below 0.36 ms. Jitter below 0.14 ms.

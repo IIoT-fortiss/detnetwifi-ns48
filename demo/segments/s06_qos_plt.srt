@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:04,800
+Gate schedule, TXOP limits, throughput, delay and jitter charts by traffic class.

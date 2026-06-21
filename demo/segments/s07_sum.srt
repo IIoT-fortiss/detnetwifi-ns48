@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:12,000
+All DetNetWiFi scenarios verified on ns-3.48. IEEE 802.1Qbv TAS, 802.11ax OFDMA and TWT, 802.11mc FTM, and DetNet RFC 8655 flow model. All return code 0, zero wired drops.

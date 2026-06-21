@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:12,000
+TSNWifi Scenario 6. Three Wi-Fi 6 stations connect via access point to two TAS-enabled switches and three wired hosts. TWT alternates 50 millisecond awake windows for W0 and W1.

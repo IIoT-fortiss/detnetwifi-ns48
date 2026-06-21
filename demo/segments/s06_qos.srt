@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:11,304
+QoS Traffic Classes. Five classes: Emergency, Voice, Video, Best Effort, and Background. TAS gate schedule and EDCA TXOP limits create strict priority ordering for 100 flows.

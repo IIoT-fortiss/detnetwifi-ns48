@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:12,000
+TSN wired examples 1 through 5. P2P topology for examples 1 and 2. CSMA bus with 4 or more nodes for examples 3, 4, and 5. All use IEEE 802.1Qbv Time-Aware Shaper with a 1 second gate cycle.
