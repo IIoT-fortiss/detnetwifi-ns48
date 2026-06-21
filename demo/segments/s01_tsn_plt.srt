@@ -1,3 +1,0 @@
-1
-00:00:00,000 --> 00:00:07,200
-GCL chart shows gate windows per scenario. Bar chart shows simulation speed. Table summarises topology and packet counts.

@@ -1,3 +1,0 @@
-1
-00:00:00,000 --> 00:00:04,800
-Four charts show per-flow PDR, throughput, delay, and jitter across 11 flows.
